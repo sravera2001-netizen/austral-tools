@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sravera2001-netizen/austral-tools",
+  "title": "Austral Tools",
+  "description": "Argentine CUIT, CBU, VAT, invoice audit, adjustment and payment reconciliation.",
+  "version": "0.2.0",
+  "websiteUrl": "https://austral-tools.sravera2001.workers.dev",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://austral-tools.sravera2001.workers.dev/mcp"
+    }
+  ]
+}
