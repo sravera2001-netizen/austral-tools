@@ -15,14 +15,29 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, urllib.request as http
+          agent='AustralTools-DeploymentCheck/1.0 (+https://github.com/sravera2001-netizen/austral-tools)'
           base = 'https://austral-tools.sravera2001.workers.dev'
           def read(path, method=None, params=None):
               body = json.dumps(dict(jsonrpc='2.0', id=1, method=method, params=params or {})).encode() if method else None
-              req = http.Request(base+path, data=body, headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream'})
+              req = http.Request(base+path, data=body, headers={'User-Agent':agent,'Content-Type':'application/json','Accept':'application/json, text/event-stream'})
               with http.urlopen(req, timeout=12) as r:
                   data = json.load(r)
                   return data['result'] if method else data
-          health = read('/health')
+          import re, urllib.error
+          try:
+              with http.urlopen(http.Request('https://8117081989227.gumroad.com/l/gdepqy',headers={'User-Agent':agent}),timeout=10) as resp:
+                  page=resp.read(2000000).decode('utf-8','replace')
+                  print('Gumroad HTTP',resp.status,'Matchbook in title:', bool(re.search(r'<title[^>]*>[^<]*Matchbook',page,re.I)))
+                  print('Price metadata:',re.findall(r'(?:property="(?:product:price:amount|og:price:amount)" content="|itemprop="price" content=")([0-9.]+)',page)[:2])
+          except OSError as e:
+              print('Storefront check inconclusive', type(e).__name__,getattr(e,'code',None))
+          try:
+              health = read('/health')
+          except urllib.error.HTTPError as e:
+              print('Health HTTP status',e.code,'Cloudflare challenge:', e.headers.get('cf-mitigated')=='challenge')
+              print('Cloudflare error codes:',re.findall(r'error code: (\d+)',e.read(4096).decode('utf-8','replace'))[:2])
+              raise
+          print('Release matches:',health.get('version')=='0.2.1')
           assert health['status']=='ok' and health['version']=='0.2.1', 'Unexpected deployment version'
           assert read('/server.json')['version']==health['version']
           assert len(read('/mcp','tools/list')['tools'])==6
