@@ -1,0 +1,36 @@
+name: Check public MCP deployment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/check-public-mcp.yml'
+      - 'server.json'
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check version, free tools and optional Matchbook listing
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request as http
+          base = 'https://austral-tools.sravera2001.workers.dev'
+          def read(path, method=None, params=None):
+              body = json.dumps(dict(jsonrpc='2.0', id=1, method=method, params=params or {})).encode() if method else None
+              req = http.Request(base+path, data=body, headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream'})
+              with http.urlopen(req, timeout=12) as r:
+                  data = json.load(r)
+                  return data['result'] if method else data
+          health = read('/health')
+          assert health['status']=='ok' and health['version']=='0.2.1', 'Unexpected deployment version'
+          assert read('/server.json')['version']==health['version']
+          assert len(read('/mcp','tools/list')['tools'])==6
+          listing = read('/matchbook.json')
+          assert listing['url']=='https://8117081989227.gumroad.com/l/gdepqy'
+          uri = base+'/matchbook.json'
+          assert any(x['uri']==uri for x in read('/mcp','resources/list')['resources'])
+          resource = read('/mcp','resources/read',{'uri':uri})
+          assert json.loads(resource['contents'][0]['text'])==listing
+          print('Verified 0.2.1, six MCP tools and Matchbook resource')
+          PY
