@@ -1,0 +1,76 @@
+{
+  "name": "Review split payments with Austral Tools",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "45fba2a2-6b98-43a5-9854-504157f3d59a",
+      "name": "Run sample"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://austral-tools.sravera2001.workers.dev/v1/run/reconcile_payments",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"invoices\":[{\"reference\":\"EX-1\",\"amount\":120,\"currency\":\"USD\"},{\"reference\":\"EX-2\",\"amount\":100,\"currency\":\"USD\"}],\"payments\":[{\"reference\":\"EX-1\",\"amount\":80,\"currency\":\"USD\"},{\"reference\":\"EX-1\",\"amount\":40,\"currency\":\"USD\"},{\"reference\":\"EX-2\",\"amount\":75,\"currency\":\"USD\"},{\"reference\":\"EX-3\",\"amount\":17,\"currency\":\"USD\"}],\"tolerance\":0}",
+        "options": {}
+      },
+      "id": "e7278113-006a-41b9-a8c4-8d5a19c178ac",
+      "name": "Compare fictional payments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const {summary}= $input.first().json.result;\nif(summary.matched !== 1 || summary.partial !== 1 || summary.orphan_payments !== 1) throw new Error('Unexpected example output. Check the input and API response.');\nreturn [{json:summary}];"
+      },
+      "id": "dc9222a4-51cf-471a-9e76-438416889012",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Verify example and return counts",
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run sample": {
+      "main": [
+        [
+          {
+            "node": "Compare fictional payments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare fictional payments": {
+      "main": [
+        [
+          {
+            "node": "Verify example and return counts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
