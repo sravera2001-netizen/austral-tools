@@ -3,7 +3,7 @@
   "name": "io.github.sravera2001-netizen/austral-tools",
   "title": "Austral Tools",
   "description": "Argentine CUIT, CBU, VAT, invoice audit, adjustment and payment reconciliation.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "websiteUrl": "https://austral-tools.sravera2001.workers.dev",
   "remotes": [
     {
