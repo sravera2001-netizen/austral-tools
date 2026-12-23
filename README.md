@@ -6,11 +6,21 @@ Deterministic finance-operations tools for AI agents and back-office workflows. 
 
 For up to 100 invoices and 100 payments, try the [free hosted reconciliation tool](https://austral-tools.sravera2001.workers.dev/tools/reconcile_payments). The hosted API processes the records you submit.
 
-For larger exports or local processing, [**Matchbook on Gumroad**](https://8117081989227.gumroad.com/l/gdepqy) is a separate paid download. Open two CSVs in your desktop browser, map the columns and export the review queue. A local Node.js command is included for agents. The optional JSON summary contains counts only.
+For larger exports or local processing, [**Matchbook on Gumroad**](https://8117081989227.gumroad.com/l/gdepqy?utm_source=github&utm_medium=readme&utm_campaign=matchbook_validation) is a separate paid download. Open two CSVs in your desktop browser, map the columns and export the review queue. A local Node.js command is included for agents. The optional JSON summary contains counts only.
 
 For example, a $120 invoice paid in $80 and $40 balances. Two identical $15 payments against a $30 invoice are flagged for review because they could be duplicates.
 
 Both exports need matching references and currencies. Matchbook accepts up to 25,000 rows and 12 MB per file, positive amounts and up to two decimal places. Export spreadsheets to UTF-8 CSV first. No PDF extraction or fuzzy matching.
+
+## Try a split payment in n8n
+
+[Download the example JSON](https://raw.githubusercontent.com/sravera2001-netizen/austral-tools/main/examples/reconcile-payments-n8n.json) or [inspect the workflow](examples/reconcile-payments-n8n.json). Save the JSON, import it into n8n, review the three nodes and run it manually. There are no credentials, schedules or automatic retries. The HTTP step sends the fictional records to the public Austral Tools API. The last step checks the expected counts. This is an example for evaluation, not a live accounting integration.
+
+- Two payments of $80 and $40 cover a $120 invoice.
+- A $75 payment leaves $25 outstanding on a $100 invoice.
+- A $17 payment has no invoice with the same reference.
+
+Expect one match, one partial payment and one orphan payment. The final node checks this particular fixture. Remove or change its assertions before adapting the workflow. Do not send real customer records without permission. For local CSV processing, see [Matchbook](https://8117081989227.gumroad.com/l/gdepqy?utm_source=github&utm_medium=n8n_example&utm_campaign=matchbook_validation).
 
 ## Free API and MCP server
 
