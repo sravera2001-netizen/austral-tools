@@ -2,6 +2,18 @@
 
 Deterministic finance-operations tools for AI agents and back-office workflows. The current beta specializes in Argentina and includes currency-agnostic payment reconciliation and arithmetic.
 
+## Reconcile invoices and payments
+
+For up to 100 invoices and 100 payments, try the [free hosted reconciliation tool](https://austral-tools.sravera2001.workers.dev/tools/reconcile_payments). The hosted API processes the records you submit.
+
+For larger exports or local processing, [**Matchbook on Gumroad**](https://8117081989227.gumroad.com/l/gdepqy) is a separate paid download. Open two CSVs in your desktop browser, map the columns and export the review queue. A local Node.js command is included for agents. The optional JSON summary contains counts only.
+
+For example, a $120 invoice paid in $80 and $40 balances. Two identical $15 payments against a $30 invoice are flagged for review because they could be duplicates.
+
+Both exports need matching references and currencies. Matchbook accepts up to 25,000 rows and 12 MB per file, positive amounts and up to two decimal places. Export spreadsheets to UTF-8 CSV first. No PDF extraction or fuzzy matching.
+
+## Free API and MCP server
+
 - Live service: https://austral-tools.sravera2001.workers.dev/
 - MCP endpoint (Streamable HTTP): https://austral-tools.sravera2001.workers.dev/mcp
 - Human documentation: https://austral-tools.sravera2001.workers.dev/docs
@@ -60,4 +72,4 @@ This hosted service performs deterministic data validation and arithmetic. It do
 
 The service's published privacy information is at https://austral-tools.sravera2001.workers.dev/privacy.
 
-This repository is a public documentation and integration repository, not the backend source code. Pro plans and cross-border payment options are under evaluation; no payment or subscription is currently required for the six public tools.
+This repository contains public integration documentation. All six hosted tools remain free during the beta. Matchbook runs independently.
